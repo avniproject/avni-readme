@@ -11,7 +11,7 @@ Creating an offline report is a two-step process. First, we need to create a rep
 
 ## Creating a Card
 
-Creating a new card is no different than creating any other Avni entity. Open app designer and go to the **Card** tab. Click on the new card and provide the details like name, description, etc.
+Creating a new card is no different than creating any other Avni entity. Open app designer and choose **Card** in its left menu. Click on the new card and provide the details like name, description, etc.
 
 ### Card Types
 
@@ -292,7 +292,7 @@ When **Mark attendance** is selected, these configuration fields appear:
 
 From release 18.3, this action takes the user from one dashboard to another in one tap. Filters the two dashboards share are carried over, so the user does not choose them again.
 
-It is set in App Designer. Open the card from the **Card** tab and choose **Open dashboard** in its **Action** dropdown. When **Open dashboard** is selected, this field appears:
+It is set in App Designer. Open the card from **Card** in the left menu, and choose **Open dashboard** in its **Action** dropdown. When **Open dashboard** is selected, this field appears:
 
 | Field         | Required | Description                                                                            |
 | ------------- | -------- | -------------------------------------------------------------------------------------- |
@@ -322,8 +322,9 @@ Saving with no dashboard picked shows "Dashboard is required for Open dashboard 
 
 - Filters the two dashboards share carry over to the dashboard that opens.
 - Location, date range, as-on date and subject type filters carry over when the opened dashboard has the same filter.
+- A shared filter left empty on the first dashboard is emptied on the dashboard that opens too, even if the user had set it there.
 - If the opened dashboard's Subject Type filter has a [preset](#preset-on-the-subject-type-filter), it keeps its preset.
-- A filter that only the opened dashboard has is left as it was.
+- A filter that only the opened dashboard has keeps its value.
 - The carried values become the opened dashboard's saved filters. Opening it later from **Dashboards** in the **More** tab shows the same values.
 
 ### 3. Custom Design Cards
@@ -567,7 +568,7 @@ Users with access to the "App Designer" can Create, Modifiy or Delete Custom Das
 
 ### Steps to configure a Custom Dashboard
 
-- Click on the dashboard tab on the app designer and click on the new dashboard.
+- Choose **Offline Dashboard** in the app designer's left menu, and click on the new dashboard.
 - This will take you to the new dashboard screen. Provide the name and description of the dashboard.
 - You can create sections on this screen and
 - Select all the cards you need to add to the section in the dashboard.
@@ -593,7 +594,7 @@ Set it in the filter popup. When the filter's **Type** is Subject Type, the popu
 
 {/* upload `subject-type-filter-preset-config.png` — App Designer filter popup with Type = "Subject Type", a subject type chosen in "Preset subject type" and one of its programs chosen in "Preset program" */}
 
-On the dashboard's **Show Offline Dashboard** page, the filters table shows the preset in its **Subject Type** column, as "Preset:" followed by the subject type.
+On the dashboard's **Show Offline Dashboard** page, the filters table shows the preset in its **Subject Type** column, as "Preset:" followed by the subject type. A preset program follows it, after a comma. If the preset's subject type or program has been deleted since, or the subject type no longer enrols into the program, the column reads "Preset no longer available".
 
 **Behaviour on the field app:**
 
@@ -602,12 +603,14 @@ On the dashboard's **Show Offline Dashboard** page, the filters table shows the 
 - The **FILTER** screen leaves out the subject type list. The user cannot choose another subject type. With a preset program, the screen also leaves out the program list.
 - With a preset subject type, the Subject Type filter shows that subject type's programs, then visit types. The user can still pick a program or a visit type.
 - With a preset program as well, the filter shows only that program's visit types.
-- The preset is always in force. Even before the user opens the filter, the standard cards listed under [Standard Report Card Type Filters](#standard-report-card-type-filters) count only the preset subject type.
-- At present, with a preset program, the Recent visits card still counts general visits of the preset subject type.
-- A user who is not allowed to view the preset program sees 0 on Total, Recent registrations and Recent enrolments. As above, Recent visits still counts general visits.
+- The preset is always in force, unless a part of it is gone (see below). Even before the user opens the filter, the standard cards listed under [Standard Report Card Type Filters](#standard-report-card-type-filters) count only the preset subject type.
+- Once a part of the preset is gone, that part stops applying. If the preset subject type is deleted, the dashboard has no preset: the **FILTER** screen shows the subject type list again, and the cards count every subject type. If the preset subject type no longer enrols into the preset program, only the program is dropped: the **FILTER** screen shows the subject type's programs again, if it enrols into any, and the cards count the preset subject type.
+- At present, with a preset program, the visit cards (Scheduled visits, Overdue visits and Recent visits) still count general visits of the preset subject type.
+- A user who is not allowed to view the preset program sees 0 on Total, Recent registrations and Recent enrolments. As above, the visit cards still count general visits, but Scheduled visits and Overdue visits count only visits of a type the user may perform.
 - Once the user taps **Apply**, the bar of applied filters shows the preset.
 - The clear icon on the bar puts the Subject Type filter back on the preset. It also clears the dashboard's other filters.
-- If the preset is changed, each user's saved filters on that dashboard reset to the new preset at their next sync.
+- If the preset is changed, each user's saved filters on that dashboard reset to the new preset at their next sync. A change to the settings of any other filter on the dashboard, such as its widget, resets them the same way.
+- The first time a phone runs release 18.3 of the field app, the saved filters on each dashboard with a preset reset once to the preset.
 
 {/* upload `subject-type-filter-preset-client.png` — Android FILTER screen of a dashboard whose Subject Type filter has a preset subject type: no subject type list, with the "Programs" and "Choose Visit Type" lists shown */}
 
@@ -1587,7 +1590,7 @@ From release 18.3, a row on the card's page can open the record it is about, edi
 | `avni.editEnrolment(enrolmentUUID)` | The enrolment form, to edit. |
 | `avni.editExit(enrolmentUUID)` | The program exit form, to edit. It works only for an enrolment that has exited. |
 | `avni.editVisit(visitUUID)` | The visit form, to edit. A cancelled visit opens its cancel form. A planned visit opens to be done. |
-| `avni.startVisit(subjectUUID, visitTypeUUID, enrolmentUUID)` | A visit of that type. If one of that type is planned, the one due first opens. Otherwise a new visit opens. For a program visit, pass the enrolment, which must be active. |
+| `avni.startVisit(subjectUUID, visitTypeUUID, enrolmentUUID)` | A visit of that type. If one of that type is planned, the one due first opens. Otherwise a new visit opens, if the visit type's eligibility check rule allows it. For a program visit, pass the enrolment, which must be active. |
 | `avni.runCardAction({locationUUID: locationUUID})` | The card's dashboard, with that location in its location filter. It works only on a card whose action is **Open dashboard**. See the View Performance example below. |
 
 **What the app checks:** the record commands open nothing until these checks pass.
@@ -1598,15 +1601,15 @@ From release 18.3, a row on the card's page can open the record it is about, edi
 - An edit runs the form's [edit form rule](/docs/writing-rules#17-edit-form-rule). If the rule refuses, its message shows and nothing opens.
 - A visit whose visit type is [immutable](/docs/encounter-type#immutable-encounter-type) cannot be edited.
 - Starting a visit needs the right to perform that visit type.
-- Starting a visit does not run the visit type's [eligibility check rule](/docs/writing-rules#8-encounter-eligibility-check-rule).
+- Starting a new visit runs the visit type's [eligibility check rule](/docs/writing-rules#8-encounter-eligibility-check-rule). If the rule refuses, "This action is not available for this record" shows and nothing opens. A visit already planned opens without the rule.
 
-**Messages:** when a command cannot run, a short message shows and the card page stays.
+**Messages:** when a command cannot run, a short message shows and the card page stays. Three cases show nothing: a command called before the user has touched the page, a second command sent while the first one's screen is still opening, and `runCardAction` on a card whose action is not **Open dashboard**.
 
 | Message | When it shows |
 |---|---|
 | This record is not on this phone | The record is not on the phone, or it was deleted. For `runCardAction`, the location is not on the phone. |
 | You do not have permission to do this | The user does not have the right the command needs. It also shows when an edit rule refuses without a message of its own. |
-| This action is not available for this record | The record does not allow the command. Examples: an unknown tab name, an exit edit on an enrolment that has not exited, an edit of an immutable visit, or a visit started on an enrolment that has exited. |
+| This action is not available for this record | The record does not allow the command. Examples: an unknown tab name, an exit edit on an enrolment that has not exited, an edit of an immutable visit, a visit started on an enrolment that has exited, or a new visit the eligibility check rule refuses. |
 | The edit rule's own message | The form's edit rule refuses the edit. |
 | This dashboard is not available to you | For `runCardAction`, the card's dashboard is not in the user's groups. |
 
